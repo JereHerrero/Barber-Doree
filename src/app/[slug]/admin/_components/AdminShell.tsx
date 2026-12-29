@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shopPath } from "@/lib/shops/home";
 
 export const ADMIN_TABS = [
   { key: "agenda", label: "Agenda", icon: "calendar" },
@@ -33,7 +34,7 @@ export function AdminShell({ slug, shopName, tab, logoutAction, children }: Prop
 type NavProps = Omit<Props, "children">;
 
 function tabHref(slug: string, key: AdminTab) {
-  return `/${slug}/admin?tab=${key}`;
+  return shopPath(slug, `/admin?tab=${key}`);
 }
 
 function Brand({ shopName }: { shopName: string }) {
@@ -84,7 +85,7 @@ function Sidebar({ slug, shopName, tab, logoutAction }: NavProps) {
       </nav>
 
       <div className="space-y-1 border-t border-line p-3">
-        <a href={`/${slug}`} target="_blank" rel="noopener noreferrer" className={`${item} text-muted hover:bg-ink-3 hover:text-ivory`}>
+        <a href={shopPath(slug)} target="_blank" rel="noopener noreferrer" className={`${item} text-muted hover:bg-ink-3 hover:text-ivory`}>
           <Icon name="external" />
           Ver web pública
         </a>
@@ -101,7 +102,7 @@ function MobileHeader({ slug, shopName, tab, logoutAction }: NavProps) {
         <Brand shopName={shopName} />
         <div className="flex shrink-0 items-center">
           <a
-            href={`/${slug}`}
+            href={shopPath(slug)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Ver web pública"

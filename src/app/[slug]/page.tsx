@@ -14,6 +14,7 @@ import { BookingFlow } from "./_components/BookingFlow";
 import { CardLookup } from "./_components/CardLookup";
 import { formatPrice } from "./_components/format";
 import { ServiceList } from "./_components/ServiceList";
+import { shopPath } from "@/lib/shops/home";
 import { BOOKING_SECTION_ID } from "./_components/serviceSelection";
 import { badgeClass, eyebrowClass } from "./_components/ui";
 
@@ -381,7 +382,7 @@ function Footer({ shop, slug }: { shop: PublicShop; slug: string }) {
         </div>
         <div className="flex items-center justify-between gap-6 text-xs text-faint">
           <span>© {new Date().getFullYear()}</span>
-          <Link href={`/${slug}/admin`} className="inline-flex min-h-11 items-center transition hover:text-muted">
+          <Link href={shopPath(slug, "/admin")} className="inline-flex min-h-11 items-center transition hover:text-muted">
             Acceso dueño
           </Link>
         </div>

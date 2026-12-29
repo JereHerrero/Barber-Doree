@@ -6,6 +6,7 @@ import type { AppointmentStatus } from "@/lib/types";
 import { formatLongDate } from "../../_components/format";
 import { setAppointmentStatus } from "../actions";
 import { ActionForm, SubmitButton } from "./ActionForm";
+import { shopPath } from "@/lib/shops/home";
 import { AgendaFilters } from "./AgendaFilters";
 import { cardClass, SectionHeader } from "./fields";
 
@@ -71,7 +72,7 @@ function AgendaKpis({ items }: { items: AgendaItem[] }) {
 /* ---------- Vacío ---------- */
 
 function EmptyAgenda({ slug, date, today }: { slug: string; date: string; today: string }) {
-  const goTo = (d: string) => `/${slug}/admin?tab=agenda&date=${d}`;
+  const goTo = (d: string) => shopPath(slug, `/admin?tab=agenda&date=${d}`);
   const other = date === today ? { date: addDays(today, 1), label: "Ver mañana" } : { date: today, label: "Volver a hoy" };
   const linkClass = "inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition active:scale-[0.98]";
 
@@ -89,7 +90,7 @@ function EmptyAgenda({ slug, date, today }: { slug: string; date: string; today:
           {other.label}
         </Link>
         <a
-          href={`/${slug}`}
+          href={shopPath(slug)}
           target="_blank"
           rel="noopener noreferrer"
           className={`${linkClass} border border-line bg-ink-3/60 text-ivory hover:border-bronze/40`}

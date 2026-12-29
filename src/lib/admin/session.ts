@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { getShopBySlug } from "@/lib/shops/queries";
+import { shopPath } from "@/lib/shops/home";
 import type { PublicShop } from "@/lib/types";
 
 // Sesión del panel: cookie httpOnly firmada con HMAC.
@@ -44,14 +45,14 @@ export async function startAdminSession(shop: PublicShop) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: `/${shop.slug}/admin`,
+    path: shopPath(shop.slug, "/admin"),
     expires: new Date(expiresAt),
   });
 }
 
 export async function endAdminSession(slug: string) {
   const cookieStore = await cookies();
-  cookieStore.delete({ name: cookieName(slug), path: `/${slug}/admin` });
+  cookieStore.delete({ name: cookieName(slug), path: shopPath(slug, "/admin") });
 }
 
 /** Devuelve el local si hay sesión válida para ese slug; si no, null. */

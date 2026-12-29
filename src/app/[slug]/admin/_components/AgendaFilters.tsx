@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { addDays } from "@/lib/booking/time";
 import type { AgendaBarber } from "@/lib/agenda/queries";
+import { shopPath } from "@/lib/shops/home";
 import { inputClass } from "./fields";
 
 type Props = {
@@ -26,7 +27,7 @@ export function AgendaFilters({ slug, date, today, barberId, barbers }: Props) {
     const params = new URLSearchParams({ tab: "agenda", date: next.date ?? date });
     const barber = next.barber ?? barberId;
     if (barber) params.set("barber", barber);
-    startTransition(() => router.replace(`/${slug}/admin?${params}`, { scroll: false }));
+    startTransition(() => router.replace(shopPath(slug, `/admin?${params}`), { scroll: false }));
   }
 
   const tomorrow = addDays(today, 1);
