@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getShopBySlug } from "@/lib/shops/queries";
 import { endAdminSession, getAdminShop, startAdminSession } from "@/lib/admin/session";
 import { parseBarberForm, parseLoyaltyForm, parseServiceForm } from "@/lib/admin/forms";
+import { addGalleryPhoto, removeGalleryPhoto, setBarberPhoto } from "@/lib/photos/storage";
 import {
   addStamp,
   findCustomerByQrToken,
@@ -208,6 +209,32 @@ export async function toggleBarber(slug: string, _prev: ActionState, form: FormD
 
   if (error) return { error: "No se pudo cambiar el estado." };
   return done("Listo.");
+}
+
+// ------------------------------------------------------------------ Fotos
+
+export async function uploadBarberPhoto(slug: string, barberId: string, form: FormData): Promise<ActionState> {
+  const shop = await getAdminShop(slug);
+  if (!shop) return SESSION_EXPIRED;
+
+  const error = await setBarberPhoto(shop.id, barberId, form.get("photo"));
+  return error ? { error } : done("Foto actualizada.");
+}
+
+export async function uploadGalleryPhoto(slug: string, form: FormData): Promise<ActionState> {
+  const shop = await getAdminShop(slug);
+  if (!shop) return SESSION_EXPIRED;
+
+  const error = await addGalleryPhoto(shop.id, form.get("photo"));
+  return error ? { error } : done("Listo, ya se ve en la página.");
+}
+
+export async function deleteGalleryPhoto(slug: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const shop = await getAdminShop(slug);
+  if (!shop) return SESSION_EXPIRED;
+
+  const error = await removeGalleryPhoto(shop.id, String(form.get("name") ?? ""));
+  return error ? { error } : done("Foto borrada.");
 }
 
 // --------------------------------------------------------------- Fidelidad

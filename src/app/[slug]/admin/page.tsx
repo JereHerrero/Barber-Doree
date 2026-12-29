@@ -4,6 +4,7 @@ import { getAdminShop } from "@/lib/admin/session";
 import { listBarbersWithServices, listServices } from "@/lib/admin/queries";
 import { listAgenda, listAgendaBarbers } from "@/lib/agenda/queries";
 import { isDate, todayIn } from "@/lib/booking/time";
+import { listGallery } from "@/lib/photos/storage";
 import { getShopBySlug } from "@/lib/shops/queries";
 import type { PublicShop } from "@/lib/types";
 import { login, logout } from "./actions";
@@ -13,6 +14,7 @@ import { AgendaSection } from "./_components/AgendaSection";
 import { LoyaltyDesk } from "./_components/LoyaltyDesk";
 import { ServicesSection } from "./_components/ServicesSection";
 import { BarbersSection } from "./_components/BarbersSection";
+import { GallerySection } from "./_components/GallerySection";
 import { LoyaltySection } from "./_components/LoyaltySection";
 import { SecuritySection } from "./_components/SecuritySection";
 import { SectionHeader } from "./_components/fields";
@@ -66,10 +68,16 @@ export default async function AdminPage({ params, searchParams }: Props) {
         )}
         {tab === "barberos" && (
           <div className="space-y-6">
-            <SectionHeader title="Barberos" subtitle="Horarios y servicios habilitados." />
+            <SectionHeader title="Barberos" subtitle="Foto, horarios y servicios habilitados." />
             <div className="max-w-3xl">
               <BarbersTab slug={slug} shopId={shop.id} />
             </div>
+          </div>
+        )}
+        {tab === "galeria" && (
+          <div className="space-y-6">
+            <SectionHeader title="Galería" subtitle="Fotos de trabajos que se ven en la página del local." />
+            <GallerySection slug={slug} photos={await listGallery(shop.id)} />
           </div>
         )}
         {tab === "seguridad" && (

@@ -1,7 +1,9 @@
 import { WEEK_DAYS } from "@/lib/admin/forms";
 import type { Barber, Service, WorkDays } from "@/lib/types";
-import { saveBarber, toggleBarber } from "../actions";
+import { BarberAvatar } from "../../_components/BarberAvatar";
+import { saveBarber, toggleBarber, uploadBarberPhoto } from "../actions";
 import { ActionForm, SubmitButton } from "./ActionForm";
+import { PhotoUpload } from "./PhotoUpload";
 import { ActiveBadge, Field, ItemCard, inputClass } from "./fields";
 
 export type BarberWithServices = Barber & { service_ids: string[] };
@@ -25,6 +27,7 @@ export function BarbersSection({ slug, barbers, services }: Props) {
           key={barber.id}
           summary={
             <>
+              <BarberAvatar name={barber.name} photoUrl={barber.photo_url} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{barber.name}</p>
                 <p className="truncate text-sm text-muted">{summarizeDays(barber.work_days)}</p>
@@ -33,6 +36,7 @@ export function BarbersSection({ slug, barbers, services }: Props) {
             </>
           }
         >
+          <PhotoUpload action={uploadBarberPhoto.bind(null, slug, barber.id)} label={barber.photo_url ? "Cambiar foto" : "Subir foto"} />
           <BarberForm action={save} services={services} barber={barber} />
           <ActionForm action={toggle}>
             <input type="hidden" name="id" value={barber.id} />

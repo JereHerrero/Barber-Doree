@@ -7,9 +7,11 @@ import { getShopBySlug } from "@/lib/shops/queries";
 import { BOOKING_DAYS_AHEAD, getBookingCatalog, type BookingBarber } from "@/lib/booking/queries";
 import { summarizeWorkDays } from "@/lib/booking/schedule";
 import { nextDays } from "@/lib/booking/time";
+import { listGallery } from "@/lib/photos/storage";
 import { normalizeWhatsapp } from "@/lib/booking/whatsapp";
 import type { PublicShop } from "@/lib/types";
 import { BarberAvatar } from "./_components/BarberAvatar";
+import { Gallery } from "./_components/Gallery";
 import { BookingFlow } from "./_components/BookingFlow";
 import { CardLookup } from "./_components/CardLookup";
 import { shopPath } from "@/lib/shops/home";
@@ -19,6 +21,7 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap
 const heading = Playfair_Display({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
 
 const BOOKING_SECTION_ID = "reservar";
+const GALLERY_SECTION_ID = "trabajos";
 const TEAM_SECTION_ID = "equipo";
 const LOYALTY_SECTION_ID = "fidelidad";
 
@@ -37,7 +40,7 @@ export default async function ShopPage({ params }: Props) {
   const shop = await getShopBySlug(slug);
   if (!shop) notFound();
 
-  const { services, barbers } = await getBookingCatalog(shop.id);
+  const [{ services, barbers }, photos] = await Promise.all([getBookingCatalog(shop.id), listGallery(shop.id)]);
   const shopContact = { name: shop.name, address: shop.address, whatsapp: shop.phone ? normalizeWhatsapp(shop.phone) : null, cancellationHours: shop.cancellation_notice_hours };
 
   return (
@@ -46,6 +49,12 @@ export default async function ShopPage({ params }: Props) {
 
       <main>
         <Hero shop={shop} />
+
+        {photos.length > 0 && (
+          <Section id={GALLERY_SECTION_ID} eyebrow="Trabajos" title="Hechos en el local">
+            <Gallery photos={photos} />
+          </Section>
+        )}
 
         <Section id={BOOKING_SECTION_ID} eyebrow="Reservas" title="Reservá tu turno" intro="En cuatro pasos y sin crear cuenta.">
           <BookingFlow

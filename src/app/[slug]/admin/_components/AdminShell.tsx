@@ -6,6 +6,7 @@ export const ADMIN_TABS = [
   { key: "fidelidad", label: "Fidelidad", icon: "qr" },
   { key: "servicios", label: "Servicios", icon: "scissors" },
   { key: "barberos", label: "Barberos", icon: "users" },
+  { key: "galeria", label: "Galería", icon: "image" },
 ] as const;
 
 /** "seguridad" no va en las tabs: se abre desde el pie del sidebar o el candado del header mobile. */
@@ -189,6 +190,13 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="9" cy="8" r="3.5" />
       <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 18 5-5 3 3 4-4 4 4" />
     </>
   ),
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,

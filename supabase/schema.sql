@@ -293,6 +293,14 @@ alter table loyalty_logs    enable row level security;
 -- grant select on public_shops to anon;
 
 -- =====================================================================
+-- Fotos (galería y barberos). Lectura pública; solo sube el servidor con
+-- service role: no hace falta crear policies.
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('shop-photos', 'shop-photos', true, 1048576, array['image/jpeg'])
+on conflict (id) do nothing;
+
+-- =====================================================================
 -- SEED OPCIONAL (descomentar para cargar un local de ejemplo). PIN: 1234
 -- =====================================================================
 -- with shop as (
