@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+}
+
+/*
+ * Paleta editorial de la página pública: carbón/grafito, marfil y un dorado
+ * viejo mate (tomado del panel dorado y el logo del local). Los tokens se
+ * llaman "bronze" por compatibilidad con las clases existentes.
+ */
+@theme {
+  --color-ink: #111214;
+  --color-ink-2: #17191d;
+  --color-ink-3: #1f2227;
+  --color-line: #2a2d33;
+  --color-ivory: #ede8de;
+  --color-muted: #a19d95;
+  --color-faint: #6e6b66;
+  --color-bronze: #b39658;
+  --color-bronze-soft: #cdb47d;
+  --color-bronze-deep: #76623a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
