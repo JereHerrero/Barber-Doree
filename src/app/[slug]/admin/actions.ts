@@ -63,6 +63,38 @@ export async function logout(slug: string) {
   await endAdminSession(slug);
 }
 
+const PIN_RE = /^\d{4,8}$/;
+
+/** Cambia el PIN del local. La sesión actual sigue válida (no depende del PIN). */
+export async function changePin(slug: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const shop = await getAdminShop(slug);
+  if (!shop) return SESSION_EXPIRED;
+
+  const current = form.get("current_pin");
+  const next = form.get("new_pin");
+  const confirm = form.get("confirm_pin");
+  if (typeof current !== "string" || typeof next !== "string" || typeof confirm !== "string") {
+    return { error: "Completá los tres campos." };
+  }
+  if (!PIN_RE.test(next)) return { error: "El nuevo PIN tiene que tener de 4 a 8 números." };
+  if (next !== confirm) return { error: "El nuevo PIN y la confirmación no coinciden." };
+  if (next === current) return { error: "El nuevo PIN tiene que ser distinto del actual." };
+
+  const db = createServiceClient();
+  const { data: valid, error: verifyError } = PIN_RE.test(current)
+    ? await db.rpc("verify_shop_pin", { p_shop_id: shop.id, p_pin: current })
+    : { data: false, error: null };
+  if (verifyError) return { error: "No se pudo validar el PIN. Probá de nuevo." };
+  if (!valid) {
+    await new Promise((r) => setTimeout(r, 800)); // frena intentos por fuerza bruta
+    return { error: "El PIN actual es incorrecto." };
+  }
+
+  const { error } = await db.rpc("set_shop_pin", { p_shop_id: shop.id, p_pin: next });
+  if (error) return { error: "No se pudo guardar el nuevo PIN. Probá de nuevo." };
+  return { message: "PIN actualizado. Usalo la próxima vez que entres." };
+}
+
 // ------------------------------------------------------------- Servicios
 
 export async function saveService(slug: string, _prev: ActionState, form: FormData): Promise<ActionState> {

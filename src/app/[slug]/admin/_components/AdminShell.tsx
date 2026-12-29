@@ -8,7 +8,12 @@ export const ADMIN_TABS = [
   { key: "barberos", label: "Barberos", icon: "users" },
 ] as const;
 
-export type AdminTab = (typeof ADMIN_TABS)[number]["key"];
+/** "seguridad" no va en las tabs: se abre desde el pie del sidebar o el candado del header mobile. */
+export type AdminTab = (typeof ADMIN_TABS)[number]["key"] | "seguridad";
+
+export function isAdminTab(value: string | undefined): value is AdminTab {
+  return value === "seguridad" || ADMIN_TABS.some((t) => t.key === value);
+}
 
 type Props = {
   slug: string;
@@ -85,6 +90,16 @@ function Sidebar({ slug, shopName, tab, logoutAction }: NavProps) {
       </nav>
 
       <div className="space-y-1 border-t border-line p-3">
+        <Link
+          href={tabHref(slug, "seguridad")}
+          aria-current={tab === "seguridad" ? "page" : undefined}
+          className={`${item} ${
+            tab === "seguridad" ? "bg-bronze/10 text-bronze-soft ring-1 ring-bronze/30" : "text-muted hover:bg-ink-3 hover:text-ivory"
+          }`}
+        >
+          <Icon name="lock" />
+          Cambiar PIN
+        </Link>
         <a href={shopPath(slug)} target="_blank" rel="noopener noreferrer" className={`${item} text-muted hover:bg-ink-3 hover:text-ivory`}>
           <Icon name="external" />
           Ver web pública
@@ -101,6 +116,16 @@ function MobileHeader({ slug, shopName, tab, logoutAction }: NavProps) {
       <div className="flex items-center justify-between gap-2 px-4 pt-2">
         <Brand shopName={shopName} />
         <div className="flex shrink-0 items-center">
+          <Link
+            href={tabHref(slug, "seguridad")}
+            aria-label="Cambiar PIN"
+            aria-current={tab === "seguridad" ? "page" : undefined}
+            className={`inline-flex size-11 items-center justify-center rounded-xl transition ${
+              tab === "seguridad" ? "text-bronze-soft" : "text-muted hover:text-ivory"
+            }`}
+          >
+            <Icon name="lock" />
+          </Link>
           <a
             href={shopPath(slug)}
             target="_blank"
@@ -136,7 +161,7 @@ function MobileHeader({ slug, shopName, tab, logoutAction }: NavProps) {
 
 /* ---------- Íconos (trazo, heredan color) ---------- */
 
-type IconName = (typeof ADMIN_TABS)[number]["icon"] | "external" | "logout";
+type IconName = (typeof ADMIN_TABS)[number]["icon"] | "external" | "logout" | "lock";
 
 const ICON_PATHS: Record<IconName, React.ReactNode> = {
   calendar: (
@@ -167,6 +192,12 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  lock: (
+    <>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+    </>
+  ),
   logout: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />,
 };
 

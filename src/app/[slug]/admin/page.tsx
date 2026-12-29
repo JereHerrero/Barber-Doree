@@ -8,12 +8,13 @@ import { getShopBySlug } from "@/lib/shops/queries";
 import type { PublicShop } from "@/lib/types";
 import { login, logout } from "./actions";
 import { PinLogin } from "./_components/PinLogin";
-import { ADMIN_TABS, AdminShell, type AdminTab } from "./_components/AdminShell";
+import { AdminShell, isAdminTab, type AdminTab } from "./_components/AdminShell";
 import { AgendaSection } from "./_components/AgendaSection";
 import { LoyaltyDesk } from "./_components/LoyaltyDesk";
 import { ServicesSection } from "./_components/ServicesSection";
 import { BarbersSection } from "./_components/BarbersSection";
 import { LoyaltySection } from "./_components/LoyaltySection";
+import { SecuritySection } from "./_components/SecuritySection";
 import { SectionHeader } from "./_components/fields";
 
 // Mismas fuentes que la página pública (next/font las comparte).
@@ -40,7 +41,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
     );
   }
 
-  const tab: AdminTab = ADMIN_TABS.some((t) => t.key === rawTab) ? (rawTab as AdminTab) : "agenda";
+  const tab: AdminTab = isAdminTab(rawTab) ? rawTab : "agenda";
 
   return (
     <div className={`${body.variable} ${heading.variable}`}>
@@ -68,6 +69,14 @@ export default async function AdminPage({ params, searchParams }: Props) {
             <SectionHeader title="Barberos" subtitle="Horarios y servicios habilitados." />
             <div className="max-w-3xl">
               <BarbersTab slug={slug} shopId={shop.id} />
+            </div>
+          </div>
+        )}
+        {tab === "seguridad" && (
+          <div className="space-y-6">
+            <SectionHeader title="Seguridad" subtitle="Cambiá el PIN para entrar al panel." />
+            <div className="max-w-md">
+              <SecuritySection slug={slug} />
             </div>
           </div>
         )}
