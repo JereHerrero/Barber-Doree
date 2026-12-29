@@ -5,10 +5,13 @@ import { fetchLoyaltyCard } from "../actions";
 import type { LoyaltyCard } from "@/lib/loyalty/card";
 import { LoyaltyCardView } from "./LoyaltyCardView";
 import { whatsappStorageKey } from "./format";
-import { inputClass, panelClass, primaryButton } from "./ui";
+import { Stamps } from "./Stamps";
+import { inputClass, loyaltyCardClass, primaryButton } from "./ui";
 
-/** "Mi tarjeta": el cliente ingresa su WhatsApp y ve sus sellos y su QR. */
-export function CardLookup({ slug }: { slug: string }) {
+type Props = { slug: string; shopName: string; goal: number; reward: string };
+
+/** "Mi tarjeta": una tarjeta vacía que, con el WhatsApp del cliente, pasa a ser la suya (sellos y QR). */
+export function CardLookup({ slug, shopName, goal, reward }: Props) {
   const [whatsapp, setWhatsapp] = useState("");
   const [card, setCard] = useState<LoyaltyCard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,17 +41,38 @@ export function CardLookup({ slug }: { slug: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
+  if (card) {
+    return (
+      <div className="space-y-2">
+        <LoyaltyCardView card={card} />
+        <button
+          type="button"
+          onClick={() => setCard(null)}
+          className="min-h-11 w-full text-sm font-medium text-muted underline-offset-4 hover:text-ivory hover:underline"
+        >
+          Buscar con otro número
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4">
+    <div className={loyaltyCardClass}>
+      <p className="font-display text-2xl text-ivory">{shopName}</p>
+      <p className="mb-5 mt-1 text-sm text-muted">
+        {goal} visitas y te ganás: <strong className="font-medium text-bronze-soft">{reward}</strong>
+      </p>
+      <Stamps goal={goal} filled={0} />
+
       <form
-        className={`${panelClass} space-y-3`}
+        className="mt-6 space-y-3 border-t border-line pt-5"
         onSubmit={(e) => {
           e.preventDefault();
           search(whatsapp);
         }}
       >
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-muted">Tu número de WhatsApp</span>
+          <span className="block text-sm font-medium text-muted">Tu número de WhatsApp</span>
           <input
             type="tel"
             inputMode="tel"
@@ -69,8 +93,6 @@ export function CardLookup({ slug }: { slug: string }) {
           </p>
         )}
       </form>
-
-      {card && <LoyaltyCardView card={card} />}
     </div>
   );
 }

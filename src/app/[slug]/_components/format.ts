@@ -6,6 +6,13 @@ export function formatPrice(price: number): string {
   return priceFormat.format(price);
 }
 
+/** 40 → "40 min", 210 → "3 h 30 min". */
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ""}`;
+}
+
 /** Las fechas "YYYY-MM-DD" se formatean al mediodía UTC para que no cambie el día. */
 function asDate(date: string): Date {
   return new Date(`${date}T12:00:00Z`);

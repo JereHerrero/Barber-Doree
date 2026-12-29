@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Inter, Playfair_Display } from "next/font/google";
 import { getShopBySlug } from "@/lib/shops/queries";
-import { BOOKING_DAYS_AHEAD, getBookingCatalog, type BookingBarber, type BookingService } from "@/lib/booking/queries";
+import { BOOKING_DAYS_AHEAD, getBookingCatalog, type BookingBarber } from "@/lib/booking/queries";
 import { summarizeWorkDays } from "@/lib/booking/schedule";
 import { nextDays } from "@/lib/booking/time";
 import { normalizeWhatsapp } from "@/lib/booking/whatsapp";
@@ -12,16 +12,13 @@ import type { PublicShop } from "@/lib/types";
 import { BarberAvatar } from "./_components/BarberAvatar";
 import { BookingFlow } from "./_components/BookingFlow";
 import { CardLookup } from "./_components/CardLookup";
-import { formatPrice } from "./_components/format";
-import { ServiceList } from "./_components/ServiceList";
 import { shopPath } from "@/lib/shops/home";
-import { BOOKING_SECTION_ID } from "./_components/serviceSelection";
-import { badgeClass, eyebrowClass } from "./_components/ui";
+import { eyebrowClass } from "./_components/ui";
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const heading = Playfair_Display({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
 
-const SERVICES_SECTION_ID = "servicios";
+const BOOKING_SECTION_ID = "reservar";
 const TEAM_SECTION_ID = "equipo";
 const LOYALTY_SECTION_ID = "fidelidad";
 
@@ -41,24 +38,14 @@ export default async function ShopPage({ params }: Props) {
   if (!shop) notFound();
 
   const { services, barbers } = await getBookingCatalog(shop.id);
-  const shopContact = { name: shop.name, address: shop.address, whatsapp: shop.phone ? normalizeWhatsapp(shop.phone) : null };
+  const shopContact = { name: shop.name, address: shop.address, whatsapp: shop.phone ? normalizeWhatsapp(shop.phone) : null, cancellationHours: shop.cancellation_notice_hours };
 
   return (
     <div className={`${body.variable} ${heading.variable} min-h-dvh bg-ink font-sans text-ivory [color-scheme:dark]`}>
       <SiteHeader shopName={shop.name} hasTeam={barbers.length > 0} />
 
       <main>
-        <Hero shop={shop} services={services} barbers={barbers} />
-
-        <Section id={SERVICES_SECTION_ID} eyebrow="Servicios" title="Precios claros, sin sorpresas" intro="Tocá un servicio para reservarlo.">
-          <ServiceList services={services} />
-        </Section>
-
-        {barbers.length > 0 && (
-          <Section id={TEAM_SECTION_ID} eyebrow="Nuestro equipo" title="Manos que saben" tone="alt">
-            <TeamGrid barbers={barbers} />
-          </Section>
-        )}
+        <Hero shop={shop} />
 
         <Section id={BOOKING_SECTION_ID} eyebrow="Reservas" title="Reservá tu turno" intro="En cuatro pasos y sin crear cuenta.">
           <BookingFlow
@@ -70,7 +57,13 @@ export default async function ShopPage({ params }: Props) {
           />
         </Section>
 
-        <Section id={LOYALTY_SECTION_ID} eyebrow="Fidelidad" title="Mi tarjeta de fidelidad" tone="alt">
+        {barbers.length > 0 && (
+          <Section id={TEAM_SECTION_ID} eyebrow="Nuestro equipo" title="Manos que saben" tone="alt">
+            <TeamGrid barbers={barbers} />
+          </Section>
+        )}
+
+        <Section id={LOYALTY_SECTION_ID} eyebrow="Fidelidad" title="Mi tarjeta de fidelidad">
           <LoyaltyBlock shop={shop} slug={slug} />
         </Section>
       </main>
@@ -84,7 +77,6 @@ export default async function ShopPage({ params }: Props) {
 
 function SiteHeader({ shopName, hasTeam }: { shopName: string; hasTeam: boolean }) {
   const links = [
-    { href: `#${SERVICES_SECTION_ID}`, label: "Servicios" },
     ...(hasTeam ? [{ href: `#${TEAM_SECTION_ID}`, label: "Equipo" }] : []),
     { href: `#${LOYALTY_SECTION_ID}`, label: "Mi tarjeta" },
   ];
@@ -102,7 +94,7 @@ function SiteHeader({ shopName, hasTeam }: { shopName: string; hasTeam: boolean 
               key={l.href}
               href={l.href}
               // En celular solo queda "Mi tarjeta" + Reservar, para no saturar.
-              className={`${linkClass} ${l.label === "Mi tarjeta" ? "" : "hidden md:inline-flex"}`}
+              className={`${linkClass} ${l.label === "Mi tarjeta" ? "" : "max-md:hidden"}`}
             >
               {l.label}
             </a>
@@ -121,34 +113,20 @@ function SiteHeader({ shopName, hasTeam }: { shopName: string; hasTeam: boolean 
 
 /* ---------- Hero ---------- */
 
-type HeroProps = { shop: PublicShop; services: BookingService[]; barbers: BookingBarber[] };
-
-function Hero({ shop, services, barbers }: HeroProps) {
-  const fromPrice = services.length > 0 ? Math.min(...services.map((s) => s.price)) : null;
-
+function Hero({ shop }: { shop: PublicShop }) {
   return (
     <section id="top" className="relative isolate scroll-mt-16 overflow-hidden bg-ink">
       <HeroBackdrop />
-      <div
-        className={`${containerClass} flex min-h-[calc(100dvh-4rem)] flex-col justify-end pb-8 pt-20 md:min-h-[66dvh] md:justify-center md:pb-20 md:pt-14 lg:pb-24`}
-      >
-        <div>
-          <p className={eyebrowClass}>Barbería</p>
-          <h1 className="mt-3 max-w-3xl font-display text-[2.75rem] leading-[1.02] text-ivory sm:text-6xl lg:text-7xl">{shop.name}</h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-ivory/80 sm:text-lg">
-            Cortes clásicos y modernos, con el tiempo que tu estilo merece. Reservá en un minuto.
-          </p>
-        </div>
+      <div className={`${containerClass} flex min-h-[calc(100svh-4rem)] flex-col justify-end pb-8 pt-64 md:min-h-[80svh] md:justify-center md:py-16`}>
+        <p className={eyebrowClass}>Barbería</p>
+        <h1 className="mt-3 max-w-xl font-display text-[3.25rem] leading-none text-ivory sm:text-7xl lg:text-8xl">{shop.name}</h1>
+        <p className="mt-4 max-w-md leading-relaxed text-ivory/85 sm:text-lg">
+          Cortes clásicos y modernos, con el tiempo que tu estilo merece. Reservá en un minuto.
+        </p>
 
-        <ul className="mt-6 flex flex-wrap gap-2 md:mt-8">
-          {fromPrice !== null && <li className={heroChip}>Desde {formatPrice(fromPrice)}</li>}
-          {services.length > 0 && <li className={heroChip}>{services.length} servicios</li>}
-          {barbers.length > 0 && <li className={heroChip}>{barbers.length === 1 ? "1 barbero" : `${barbers.length} barberos`}</li>}
-        </ul>
+        <ContactLines shop={shop} className="mt-3 md:mt-5" emphasis />
 
-        <ContactLines shop={shop} className="mt-4 md:mt-5" emphasis />
-
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row md:mt-8">
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row md:mt-8">
           <a
             href={`#${BOOKING_SECTION_ID}`}
             className="inline-flex min-h-12 items-center justify-center rounded-xl bg-bronze px-7 font-semibold text-ink transition hover:bg-bronze-soft active:scale-[0.98]"
@@ -157,92 +135,58 @@ function Hero({ shop, services, barbers }: HeroProps) {
           </a>
           <a
             href={`#${LOYALTY_SECTION_ID}`}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-ivory/25 bg-ink/75 px-7 font-semibold text-ivory backdrop-blur-sm transition hover:border-bronze/50 active:scale-[0.98]"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-ivory/25 bg-ink/60 px-7 font-semibold text-ivory transition hover:border-bronze/50 active:scale-[0.98]"
           >
             Mi tarjeta de fidelidad
           </a>
         </div>
-
-        <TrustBar cancellationHours={shop.cancellation_notice_hours} />
       </div>
     </section>
   );
 }
 
-/** Foto real del local + overlays: oscurece de izquierda a derecha y funde el piso claro en el carbón. */
+/**
+ * Foto real del local, a la vista: arriba en celular y a la derecha en escritorio.
+ * Solo se funde con el carbón en el borde donde empieza el texto.
+ */
 function HeroBackdrop() {
   return (
-    <div aria-hidden className="absolute inset-0 -z-10">
-      <Image
-        src="/images/hero-barber.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[50%_55%]"
-      />
-      {/* Izquierda → derecha: más denso en celular, donde el texto ocupa todo el ancho.
-          En desktop la columna de texto (~45%) queda casi sólida y la foto respira a la derecha. */}
-      <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/55 md:from-ink md:from-10% md:via-ink/85 md:via-45% md:to-ink/15" />
-      {/* Sombra detrás del bloque de texto (abajo a la izquierda): contacto, badges y botones sobre mostrador/piso claro. */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_65%_at_15%_85%,rgb(17_18_20/0.75),transparent_75%)] md:bg-[radial-gradient(ellipse_60%_75%_at_10%_60%,rgb(17_18_20/0.7),transparent_75%)]" />
-      {/* Fade inferior progresivo hacia #111214 (sin borde duro): el hero se funde con Servicios. */}
-      <div className="absolute inset-x-0 bottom-0 h-4/5 bg-[linear-gradient(to_bottom,transparent,rgb(17_18_20/0.55)_45%,rgb(17_18_20/0.9)_80%,#111214)] md:h-3/5" />
-      {/* Toque cálido muy leve, eco del panel dorado. */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_45%,rgb(179_150_88/0.10),transparent_70%)]" />
+    <div
+      aria-hidden
+      className="absolute inset-x-0 -top-20 -z-10 aspect-[4/5] md:inset-y-0 md:left-auto md:right-0 md:aspect-auto md:w-3/5"
+    >
+      <Image src="/images/hero-barber.jpg" alt="" fill priority sizes="(min-width: 768px) 60vw, 100vw" className="object-cover object-[50%_65%]" />
+      <div className="absolute inset-0 bg-ink/15" />
+      <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-ink via-ink/75 via-45% to-transparent md:h-1/3 md:via-ink/40" />
+      <div className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-ink via-ink/60 to-transparent md:block" />
     </div>
   );
 }
 
-const heroChip = "rounded-full border border-ivory/20 bg-ink/75 px-3 py-1 text-xs font-medium text-ivory/90 backdrop-blur-sm";
+const iconProps = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, className: "shrink-0 text-bronze-soft" } as const;
 
-function TrustBar({ cancellationHours }: { cancellationHours: number | null }) {
-  const items = [
-    { icon: <CheckIcon />, label: "Confirmación inmediata" },
-    { icon: <QrIcon />, label: "QR sin app" },
-    {
-      icon: <UndoIcon />,
-      label: cancellationHours ? `Cancelá avisando ${cancellationHours} h antes` : "Cancelación simple",
-    },
-  ];
-  return (
-    <ul className="mt-8 grid grid-cols-1 gap-2 border-t border-ivory/15 pt-5 md:mt-10 md:pt-6text-sm text-ivory/85 min-[400px]:grid-cols-3 sm:flex sm:gap-8">
-      {items.map((i) => (
-        <li key={i.label} className="flex items-center gap-2">
-          <span className="text-bronze-soft">{i.icon}</span>
-          {i.label}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const iconProps = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
-
-function CheckIcon() {
+function PinIcon() {
   return (
     <svg {...iconProps}>
-      <path d="M20 6 9 17l-5-5" />
+      <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
     </svg>
   );
 }
 
-function QrIcon() {
+function PhoneIcon() {
   return (
     <svg {...iconProps}>
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+      <path d="M5 4h4l2 5-2.5 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
     </svg>
   );
 }
 
-function UndoIcon() {
+function ClockIcon() {
   return (
     <svg {...iconProps}>
-      <path d="M9 14 4 9l5-5" />
-      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </svg>
   );
 }
@@ -268,20 +212,20 @@ function ContactLines({ shop, className = "", emphasis = false }: ContactLinesPr
             rel="noopener noreferrer"
             className={linkClass}
           >
-            <span aria-hidden>📍</span> {shop.address}
+            <PinIcon /> {shop.address}
           </a>
         </li>
       )}
       {shop.phone && (
         <li>
           <a href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`} className={linkClass}>
-            <span aria-hidden>📞</span> {shop.phone}
+            <PhoneIcon /> {shop.phone}
           </a>
         </li>
       )}
       {shop.opening_hours && (
         <li className="inline-flex min-h-11 items-center gap-2">
-          <span aria-hidden>🕒</span> {shop.opening_hours}
+          <ClockIcon /> {shop.opening_hours}
         </li>
       )}
     </ul>
@@ -318,24 +262,23 @@ function TeamGrid({ barbers }: { barbers: BookingBarber[] }) {
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {barbers.map((b) => {
         const schedule = summarizeWorkDays(b.work_days);
-        const count = b.service_ids.length;
         return (
           <li
             key={b.id}
-            className="flex gap-4 rounded-2xl border border-line bg-ink-2 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-bronze/35"
+            className="flex gap-4 rounded-2xl border border-line bg-ink-2 p-5"
           >
             <BarberAvatar name={b.name} photoUrl={b.photo_url} size="lg" />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-lg font-medium text-ivory">{b.name}</p>
-                {count > 0 && <span className={badgeClass}>{count === 1 ? "1 servicio" : `${count} servicios`}</span>}
-              </div>
+              <p className="text-lg font-medium text-ivory">{b.name}</p>
               {schedule.length > 0 ? (
-                <ul className="mt-2 space-y-0.5 text-sm text-muted">
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm text-muted">
                   {schedule.map((line) => (
-                    <li key={line}>{line}</li>
+                    <div key={line.days} className="contents">
+                      <dt>{line.days}</dt>
+                      <dd className="tabular-nums">{line.hours}</dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               ) : (
                 <p className="mt-2 text-sm text-faint">Horarios a confirmar</p>
               )}
@@ -348,24 +291,13 @@ function TeamGrid({ barbers }: { barbers: BookingBarber[] }) {
 }
 
 function LoyaltyBlock({ shop, slug }: { shop: PublicShop; slug: string }) {
-  const steps = [
-    "Reservá tu turno con tu WhatsApp, sin crear cuenta.",
-    "Mostrá tu QR en el local y sumá un sello por visita.",
-    `Cada ${shop.loyalty_goal_visits} visitas te ganás: ${shop.loyalty_reward_text}.`,
-  ];
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12">
-      <ol className="space-y-4">
-        {steps.map((text, i) => (
-          <li key={text} className="flex gap-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-bronze/40 font-display text-bronze-soft">
-              {i + 1}
-            </span>
-            <p className="pt-1.5 text-muted">{text}</p>
-          </li>
-        ))}
-      </ol>
-      <CardLookup slug={slug} />
+      <ul className="max-w-md space-y-3 text-lg leading-relaxed text-muted">
+        <li>Mostrá tu QR en el local y sumá un sello en cada visita.</li>
+        <li>No hay que bajar una app ni crear cuenta: tu tarjeta va con tu WhatsApp.</li>
+      </ul>
+      <CardLookup slug={slug} shopName={shop.name} goal={shop.loyalty_goal_visits} reward={shop.loyalty_reward_text} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { DaySchedule, WeekDay, WorkDays } from "@/lib/types";
 
 // Resumen legible de los horarios de un barbero: agrupa días seguidos con el
-// mismo horario. Ej: ["Lun a Vie · 10:00–20:00", "Sáb · 10:00–14:00"].
+// mismo horario. Ej: [{ days: "Lun a Vie", hours: "10:00–20:00" }].
 
 const ORDER: WeekDay[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const LABELS: Record<WeekDay, string> = {
@@ -16,7 +16,7 @@ const LABELS: Record<WeekDay, string> = {
 
 type Group = { from: WeekDay; to: WeekDay; schedule: DaySchedule };
 
-export function summarizeWorkDays(workDays: WorkDays): string[] {
+export function summarizeWorkDays(workDays: WorkDays): { days: string; hours: string }[] {
   const groups: Group[] = [];
   let prevWorked = false;
   for (const day of ORDER) {
@@ -30,7 +30,7 @@ export function summarizeWorkDays(workDays: WorkDays): string[] {
     else groups.push({ from: day, to: day, schedule });
     prevWorked = true;
   }
-  return groups.map((g) => `${dayRange(g)} · ${g.schedule.start}–${g.schedule.end}`);
+  return groups.map((g) => ({ days: dayRange(g), hours: `${g.schedule.start}–${g.schedule.end}` }));
 }
 
 function sameSchedule(a: DaySchedule, b: DaySchedule): boolean {

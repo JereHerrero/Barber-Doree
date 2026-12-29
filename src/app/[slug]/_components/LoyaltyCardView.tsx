@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { LoyaltyCard } from "@/lib/loyalty/card";
-import { eyebrowClass } from "./ui";
+import { Stamps } from "./Stamps";
+import { eyebrowClass, loyaltyCardClass } from "./ui";
 
 // Colores del QR: casi negro sobre marfil claro, contraste alto para cualquier escáner.
 const QR_DARK = "#111214";
@@ -23,9 +24,7 @@ export function LoyaltyCardView({ card }: { card: LoyaltyCard }) {
   const rewardReady = card.stamps >= card.goal;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-bronze/25 bg-ink-2 p-5 text-ivory sm:p-6">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-bronze/10 blur-3xl" />
-
+    <section className={loyaltyCardClass}>
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={eyebrowClass}>Tarjeta de fidelidad</p>
@@ -37,17 +36,8 @@ export function LoyaltyCardView({ card }: { card: LoyaltyCard }) {
         </span>
       </div>
 
-      <div className="relative mt-5 flex flex-wrap gap-2" role="img" aria-label={`${filled} de ${card.goal} sellos`}>
-        {Array.from({ length: card.goal }, (_, i) => (
-          <span
-            key={i}
-            className={`flex size-10 items-center justify-center rounded-full border text-sm font-semibold transition ${
-              i < filled ? "border-bronze bg-bronze text-ink" : "border-dashed border-line text-faint"
-            }`}
-          >
-            {i < filled ? "✂" : i + 1}
-          </span>
-        ))}
+      <div className="relative mt-5">
+        <Stamps goal={card.goal} filled={filled} />
       </div>
 
       <p className="relative mt-4 text-sm">
@@ -99,7 +89,6 @@ function CopyCardLink() {
       onClick={copy}
       className="relative mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium text-muted transition hover:border-bronze/40 hover:text-ivory"
     >
-      <span aria-hidden>{copied ? "✓" : "🔗"}</span>
       <span aria-live="polite">{copied ? "¡Enlace copiado!" : "Copiar enlace de mi tarjeta"}</span>
     </button>
   );

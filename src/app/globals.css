@@ -28,3 +28,11 @@
     scroll-behavior: smooth;
   }
 }
+
+/* Lámina de dorado a la hoja (como la pared del local): sellos ganados. */
+.leaf {
+  background:
+    radial-gradient(circle at 25% 20%, rgb(255 240 200 / 0.4), transparent 50%),
+    radial-gradient(circle at 80% 90%, rgb(80 62 28 / 0.45), transparent 60%),
+    var(--color-bronze);
+}
